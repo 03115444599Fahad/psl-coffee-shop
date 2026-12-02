@@ -1,14 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import CoffeeScene from '../components/CoffeeScene';
 import ProductCard from '../components/ProductCard';
 import { getCmsData } from './Admin';
 import { useCart } from '../context/CartContext';
+
+const MARQUEE_ITEMS = [
+  '100% Specialty Espresso',
+  'Iced Spanish Latte',
+  'Morning Power Shake',
+  'Authentic Karak Chai',
+  'PSL Sixer Sandwich',
+  'Free Hit Loaded Fries',
+  'Mint Margarita',
+  'Office & Tea Break Deals'
+];
 
 export default function Home() {
   const { addToCart } = useCart();
   const [cms, setCms] = useState(() => getCmsData());
   const { products, categories, specialCombos, shopConfig, heroSlides } = cms;
-  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     const refresh = () => setCms(getCmsData());
@@ -18,13 +29,6 @@ export default function Home() {
 
   const featuredProducts = products.filter((p) => p.featured).slice(0, 6);
   const mainCategories = categories.filter((c) => c.id !== 'All');
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, []);
 
   const handleAddCombo = (combo) => {
     const comboProduct = {
@@ -39,310 +43,333 @@ export default function Home() {
     addToCart(comboProduct, 1, { label: 'Complete Deal', price: combo.comboPrice });
   };
 
-  const currentSlide = heroSlides[activeSlide] || heroSlides[0];
-
   return (
-    <div>
-      {/* 1. Hero Banner Slider */}
-      <section className="hero-section position-relative">
-        <div className="container">
-          <div className="row align-items-center g-5">
-            <div className="col-lg-7">
-              <div className="d-flex align-items-center gap-3 mb-3">
-                <img
-                  src={shopConfig.logo || '/logo.png'}
-                  alt="PSL Coffee Bar Monogram"
-                  className="rounded-circle border border-2 border-warning shadow"
-                  style={{ width: '64px', height: '64px', objectFit: 'cover' }}
-                />
-                <span className="hero-badge">
-                  <i className="bi bi-stars me-1 text-warning"></i> {currentSlide.badge}
-                </span>
-              </div>
+    <div className="home-3d-shell">
+      {/* Interactive Scroll-Choreographed 3D Coffee Cup, Steam & Floating Beans */}
+      <CoffeeScene />
 
-              <h1 className="display-4 fw-bold mb-3 text-white">
-                {currentSlide.title}
-              </h1>
-              <p className="lead mb-4 opacity-90" style={{ maxWidth: '600px', minHeight: '64px' }}>
-                {currentSlide.subtitle}
-              </p>
-
-              <div className="d-flex flex-wrap gap-3">
-                <Link to={currentSlide.ctaLink || '/menu'} className="btn btn-psl-accent btn-lg px-4">
-                  <i className="bi bi-journal-richtext me-2"></i>{currentSlide.ctaText || 'View Menu'}
-                </Link>
-                <a
-                  href={`https://wa.me/${shopConfig.whatsappNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-outline-light btn-lg px-4"
-                >
-                  <i className="bi bi-whatsapp me-2"></i>WhatsApp: {shopConfig.phoneDisplay}
-                </a>
-              </div>
-
-              {/* Slider Controls */}
-              <div className="d-flex align-items-center gap-2 mt-4">
-                {heroSlides.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                    className="border-0 rounded-pill transition-all"
-                    style={{
-                      width: idx === activeSlide ? '36px' : '12px',
-                      height: '10px',
-                      backgroundColor: idx === activeSlide ? '#C58B52' : 'rgba(255,255,255,0.4)',
-                      transition: 'all 0.3s ease'
-                    }}
-                  />
-                ))}
-                <span className="small text-light opacity-75 ms-2">
-                  {activeSlide + 1} / {heroSlides.length} — {currentSlide.title}
-                </span>
-              </div>
-
-              <div className="row g-3 mt-4 pt-3 border-top border-light border-opacity-25">
-                <div className="col-4">
-                  <div className="fw-bold fs-4 text-white">12+</div>
-                  <div className="small opacity-75">Menu Categories</div>
-                </div>
-                <div className="col-4">
-                  <div className="fw-bold fs-4 text-white">50+</div>
-                  <div className="small opacity-75">Fresh Items & Deals</div>
-                </div>
-                <div className="col-4">
-                  <div className="fw-bold fs-4 text-white">Instant</div>
-                  <div className="small opacity-75">WhatsApp Order</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-lg-5 d-none d-lg-block">
-              <div className="p-3 rounded-4 bg-white bg-opacity-10 border border-light border-opacity-25 shadow-lg text-center">
-                <img
-                  src={currentSlide.image}
-                  alt={currentSlide.title}
-                  className="img-fluid rounded-4"
-                  style={{ height: '380px', width: '100%', objectFit: 'cover' }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. All 4 Slider Highlights Strip */}
-      <section className="py-4 bg-white border-bottom">
-        <div className="container">
-          <div className="row g-3">
-            {heroSlides.map((slide, index) => (
-              <div className="col-md-6 col-lg-3" key={slide.id}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setActiveSlide(index)}
-                  onKeyDown={(e) => e.key === 'Enter' && setActiveSlide(index)}
-                  className={`p-3 rounded-4 h-100 border transition-all ${
-                    activeSlide === index ? 'bg-psl-cream border-warning shadow-sm' : 'bg-light border-0'
-                  }`}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="d-flex align-items-center gap-2 mb-1">
-                    <span className="badge rounded-pill" style={{ backgroundColor: '#5B3424' }}>
-                      0{index + 1}
-                    </span>
-                    <h6 className="fw-bold mb-0">{slide.title}</h6>
-                  </div>
-                  <p className="small text-muted mb-0">{slide.subtitle}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Category Shortcuts */}
-      <section className="py-5 bg-psl-cream">
-        <div className="container">
-          <div className="text-center mb-4">
-            <span className="text-uppercase fw-bold small" style={{ color: '#C58B52' }}>
-              Explore By Category
-            </span>
-            <h2 className="fw-bold mt-1">Our Complete Menu Categories</h2>
-          </div>
-
-          <div className="row g-4">
-            {mainCategories.map((cat) => (
-              <div className="col-sm-6 col-md-4 col-lg-3" key={cat.id}>
-                <div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
-                  <div style={{ height: '150px', overflow: 'hidden' }}>
+      <div className="home-3d-content">
+        {/* 1. CINEMATIC 3D HERO */}
+        <section className="scene-section" data-cup="hero">
+          <div className="container">
+            <div className="row align-items-center">
+              <div className="col-lg-7">
+                <div className="d-flex align-items-center gap-3 mb-4 reveal">
+                  <div className="brand-logo-ring" style={{ width: '58px', height: '58px' }}>
                     <img
-                      src={cat.image}
-                      alt={cat.name}
-                      className="w-100 h-100"
+                      src={shopConfig.logo || '/logo.png'}
+                      alt="PSL Coffee Bar Monogram"
+                      className="rounded-circle w-100 h-100"
                       style={{ objectFit: 'cover' }}
                     />
                   </div>
-                  <div className="card-body p-3 d-flex flex-column">
-                    <div className="d-flex align-items-center gap-2 mb-2">
-                      <i className={`bi ${cat.icon} fs-5`} style={{ color: '#5B3424' }}></i>
-                      <h5 className="mb-0 fw-bold">{cat.name}</h5>
-                    </div>
-                    <p className="text-muted small mb-3 flex-grow-1">{cat.description}</p>
-                    <Link
-                      to={`/menu?category=${encodeURIComponent(cat.id)}`}
-                      className="btn btn-psl-outline btn-sm w-100"
-                    >
-                      Browse {cat.name} <i className="bi bi-arrow-right ms-1"></i>
-                    </Link>
+                  <span className="glass-chip">
+                    <i className="bi bi-stars text-warning"></i>
+                    Pour, Sip &amp; Leaf • Interactive 3D Experience
+                  </span>
+                </div>
+
+                <h1 className="hero-display-title mb-4 reveal">
+                  Crafted Coffee You Can{' '}
+                  <span className="gold-gradient-text fst-italic">Almost Taste.</span>
+                </h1>
+
+                <p
+                  className="lead mb-4 reveal"
+                  style={{ color: 'rgba(244, 237, 226, 0.84)', maxWidth: '560px', fontSize: '1.12rem' }}
+                >
+                  Welcome to <strong className="text-white">{shopConfig.name}</strong> — your everyday café for rich
+                  freshly pulled Espresso, creamy Cappuccinos, signature Iced Spanish Lattes, refreshing Margaritas, and
+                  hearty snacks.
+                </p>
+
+                <div className="d-flex flex-wrap gap-3 mb-5 reveal">
+                  <Link to="/menu" className="btn btn-psl-accent btn-lg px-4">
+                    <i className="bi bi-cup-hot-fill me-2"></i>Explore Full Menu
+                  </Link>
+                  <a
+                    href={`https://wa.me/${shopConfig.whatsappNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-glass-light btn-lg px-4"
+                  >
+                    <i className="bi bi-whatsapp text-success me-2"></i>Order: {shopConfig.phoneDisplay}
+                  </a>
+                </div>
+
+                <div className="row g-3 pt-4 border-top border-light border-opacity-10 reveal" style={{ maxWidth: '540px' }}>
+                  <div className="col-4">
+                    <div className="brand-serif fw-bold fs-2 gold-gradient-text">12+</div>
+                    <div className="small opacity-75">Artisan Categories</div>
+                  </div>
+                  <div className="col-4">
+                    <div className="brand-serif fw-bold fs-2 gold-gradient-text">{products.length}+</div>
+                    <div className="small opacity-75">Fresh Menu Items</div>
+                  </div>
+                  <div className="col-4">
+                    <div className="brand-serif fw-bold fs-2 gold-gradient-text">Instant</div>
+                    <div className="small opacity-75">WhatsApp Ordering</div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* 4. Featured Products */}
-      <section className="py-5">
-        <div className="container">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
-            <div>
-              <span className="text-uppercase fw-bold small" style={{ color: '#C58B52' }}>
-                Handpicked Favorites
-              </span>
-              <h2 className="fw-bold mt-1 mb-0">Signature Menu Highlights</h2>
+                <div className="mt-5 reveal">
+                  <span className="scroll-cue">
+                    <span className="scroll-cue-dot"></span>
+                    Scroll to rotate &amp; explore
+                  </span>
+                </div>
+              </div>
             </div>
-            <Link to="/menu" className="btn btn-psl-primary mt-3 mt-md-0">
-              View All {products.length} Items <i className="bi bi-arrow-right ms-1"></i>
-            </Link>
           </div>
+        </section>
 
-          <div className="row g-4">
-            {featuredProducts.map((product) => (
-              <div className="col-sm-6 col-lg-4" key={product.id}>
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        {/* 2. SENSORY STORY SECTION (Cup glides to the left) */}
+        <section className="scene-section" data-cup="story">
+          <div className="container">
+            <div className="row justify-content-end">
+              <div className="col-lg-6">
+                <div className="glass-panel p-4 p-md-5 reveal">
+                  <span className="glass-chip mb-3">
+                    <i className="bi bi-fire text-warning"></i> Our Craft &amp; Story
+                  </span>
+                  <h2 className="display-5 fw-bold text-white mb-3">
+                    Welcome to PSL — <span className="gold-gradient-text">Your Everyday Café</span>
+                  </h2>
+                  <p className="mb-3" style={{ color: 'rgba(244, 237, 226, 0.85)' }}>
+                    At PSL, we believe that great coffee is more than just a drink — it&apos;s an experience, a moment
+                    of relaxation, and a reason to smile.
+                  </p>
+                  <p className="mb-4" style={{ color: 'rgba(244, 237, 226, 0.72)' }}>
+                    From rich, freshly prepared Espresso and velvety Cappuccino to our signature Spanish Lattes,
+                    refreshing Margaritas, flavorful shakes, and delicious food, we bring together quality, taste, and
+                    creativity under one roof.
+                  </p>
 
-      {/* 5. Special Offers / Combo Deals */}
-      <section className="py-5 bg-psl-brown">
-        <div className="container">
-          <div className="text-center mb-4">
-            <span className="badge rounded-pill px-3 py-2 mb-2" style={{ backgroundColor: '#C58B52' }}>
-              Exclusive Value Combos
-            </span>
-            <h2 className="fw-bold text-white">Special Deals</h2>
-            <p className="opacity-75 mb-0">
-              Enjoy our complete Office Deal and Tea Break Deal freshly prepared for you and your team.
-            </p>
-          </div>
-
-          <div className="row g-4 justify-content-center">
-            {specialCombos.map((combo) => (
-              <div className="col-md-6" key={combo.id}>
-                <div className="card border-0 rounded-4 h-100 shadow" style={{ backgroundColor: '#F5EBDD', color: '#2C1E18' }}>
-                  <div className="card-body p-4 d-flex flex-column">
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span className="badge bg-success">{combo.badge}</span>
-                      <span className="text-decoration-line-through text-muted small">
-                        {shopConfig.currency} {combo.originalPrice}
-                      </span>
+                  <div className="row g-3 mb-4">
+                    <div className="col-sm-6">
+                      <div className="p-3 rounded-4" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(212,175,55,0.22)' }}>
+                        <div className="fw-bold text-warning mb-1">
+                          <i className="bi bi-droplet-half me-2"></i>Velvet Crema
+                        </div>
+                        <div className="small opacity-75">Precision-pulled espresso with micro-foamed milk.</div>
+                      </div>
                     </div>
-                    <h3 className="fw-bold mb-2">{combo.title}</h3>
+                    <div className="col-sm-6">
+                      <div className="p-3 rounded-4" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(212,175,55,0.22)' }}>
+                        <div className="fw-bold text-warning mb-1">
+                          <i className="bi bi-lightning-charge-fill me-2"></i>Fresh to Order
+                        </div>
+                        <div className="small opacity-75">Every shake, sandwich, and snack prepared fresh.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Link to="/about" className="btn btn-psl-accent px-4">
+                    Discover Our Story <i className="bi bi-arrow-right ms-2"></i>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. INFINITE SENSORY MARQUEE */}
+        <section className="py-4" data-cup="marquee">
+          <div className="marquee-band">
+            <div className="marquee-track">
+              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+                <span className="marquee-item" key={idx}>
+                  {item}
+                  <i className="bi bi-diamond-fill text-warning" style={{ fontSize: '0.55rem' }}></i>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. FOUR EXPERIENCE PILLARS (From PSL Sliders) */}
+        <section className="scene-section-compact" data-cup="pillars">
+          <div className="container">
+            <div className="row mb-5">
+              <div className="col-lg-7 reveal">
+                <span className="glass-chip mb-3">The PSL Standard</span>
+                <h2 className="display-5 fw-bold text-white mb-2">
+                  Four Pillars of <span className="gold-gradient-text">Every Visit</span>
+                </h2>
+                <p style={{ color: 'rgba(244, 237, 226, 0.72)' }}>
+                  Every cup and plate is crafted to deliver warmth, aroma, and memorable café moments.
+                </p>
+              </div>
+            </div>
+
+            <div className="row g-4">
+              {heroSlides.map((slide, index) => (
+                <div className="col-md-6 col-lg-3 reveal" key={slide.id}>
+                  <div className="glass-panel p-4 h-100 d-flex flex-column">
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <span
+                        className="brand-serif fw-bold fs-3 gold-gradient-text"
+                        style={{ lineHeight: 1 }}
+                      >
+                        0{index + 1}
+                      </span>
+                      <i className="bi bi-cup-hot text-warning opacity-75 fs-4"></i>
+                    </div>
+                    <h4 className="fw-bold text-white mb-2">{slide.title}</h4>
+                    <p className="small mb-0 flex-grow-1" style={{ color: 'rgba(244, 237, 226, 0.75)' }}>
+                      {slide.subtitle}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. SIGNATURE MENU HIGHLIGHTS & CATEGORIES */}
+        <section className="scene-section-compact" data-cup="menu">
+          <div className="container">
+            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 reveal">
+              <div>
+                <span className="glass-chip mb-2">Handpicked Favorites</span>
+                <h2 className="display-5 fw-bold text-white mb-0">
+                  Signature <span className="gold-gradient-text">Menu Highlights</span>
+                </h2>
+              </div>
+              <Link to="/menu" className="btn btn-psl-accent mt-3 mt-md-0 px-4">
+                Browse All {products.length} Items <i className="bi bi-arrow-right ms-1"></i>
+              </Link>
+            </div>
+
+            {/* Category Quick Pills */}
+            <div className="d-flex flex-wrap gap-2 mb-5 reveal">
+              {mainCategories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/menu?category=${encodeURIComponent(cat.id)}`}
+                  className="btn btn-glass-light btn-sm px-3 py-2 d-inline-flex align-items-center gap-2"
+                >
+                  <i className={`bi ${cat.icon} text-warning`}></i>
+                  <span>{cat.name}</span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Featured Cards */}
+            <div className="row g-4">
+              {featuredProducts.map((product) => (
+                <div className="col-sm-6 col-lg-4 reveal" key={product.id}>
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. EXCLUSIVE COMBO DEALS */}
+        <section className="scene-section-compact" data-cup="deals">
+          <div className="container">
+            <div className="text-center mb-5 reveal">
+              <span className="glass-chip mb-3">
+                <i className="bi bi-gift-fill text-warning"></i> Exclusive Combos
+              </span>
+              <h2 className="display-5 fw-bold text-white">
+                Special <span className="gold-gradient-text">Office &amp; Tea Break Deals</span>
+              </h2>
+              <p className="mx-auto mb-0" style={{ maxWidth: '560px', color: 'rgba(244, 237, 226, 0.74)' }}>
+                Pair your favorite freshly brewed coffee with golden fries and crispy savouries at special combo prices.
+              </p>
+            </div>
+
+            <div className="row g-4 justify-content-center">
+              {specialCombos.map((combo) => (
+                <div className="col-lg-5 reveal" key={combo.id}>
+                  <div className="glass-panel p-4 p-md-5 h-100 d-flex flex-column">
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <span className="badge rounded-pill bg-warning text-dark px-3 py-2 fw-bold">
+                        {combo.badge}
+                      </span>
+                      {combo.originalPrice && (
+                        <span className="text-decoration-line-through small opacity-50">
+                          {shopConfig.currency} {combo.originalPrice}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="fw-bold text-white mb-3">{combo.title}</h3>
                     {combo.items ? (
-                      <ul className="list-unstyled mb-3 flex-grow-1">
+                      <ul className="list-unstyled mb-4 flex-grow-1">
                         {combo.items.map((item, i) => (
-                          <li key={i} className="mb-1 fw-medium">
-                            <i className="bi bi-check2-circle text-success me-2"></i>
-                            {item}
+                          <li key={i} className="mb-2 d-flex align-items-center gap-2" style={{ color: 'rgba(244, 237, 226, 0.88)' }}>
+                            <i className="bi bi-check2-circle text-warning"></i>
+                            <span>{item}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-muted small flex-grow-1 mb-3">{combo.subtitle}</p>
+                      <p className="small opacity-75 flex-grow-1 mb-4">{combo.subtitle}</p>
                     )}
-                    <div className="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+
+                    <div className="d-flex justify-content-between align-items-center pt-3 border-top border-light border-opacity-10">
                       <div>
-                        <span className="small text-muted d-block">Deal Price</span>
-                        <span className="fs-3 fw-bold" style={{ color: '#5B3424' }}>
+                        <span className="small opacity-60 d-block">Combo Price</span>
+                        <span className="brand-serif fs-2 fw-bold gold-gradient-text">
                           {shopConfig.currency} {combo.comboPrice}
                         </span>
                       </div>
                       <button
                         type="button"
-                        className="btn btn-psl-primary"
+                        className="btn btn-psl-accent px-4"
                         onClick={() => handleAddCombo(combo)}
                       >
-                        <i className="bi bi-cart-plus me-1"></i> Add Deal to Cart
+                        <i className="bi bi-cart-plus me-2"></i>Add Deal
                       </button>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. About Us & Contact Summary */}
-      <section className="py-5">
-        <div className="container">
-          <div className="row g-4 align-items-center">
-            <div className="col-lg-6">
-              <span className="text-uppercase fw-bold small" style={{ color: '#C58B52' }}>
-                About Us
-              </span>
-              <h2 className="fw-bold mt-1 mb-3">Welcome to PSL – Your Everyday Cafe</h2>
-              <p className="text-muted">
-                At PSL, we believe that great coffee is more than just a drink – it's an experience, a moment of relaxation and a reason to smile.
-              </p>
-              <p className="text-muted">
-                Our journey is inspired by a passion for premium coffee, delicious food and the simple pleasure of bringing people together. We aim to create a welcoming space where every cup tells a story, every flavour creates a memory and every visit feels special.
-              </p>
-              <p className="text-muted">
-                From rich, freshly prepared Espresso and creamy Cappuccino to our signature Spanish Lattes, refreshing Margaritas, flavorful shakes and delicious food, we bring together quality, taste and creativity under one roof.
-              </p>
-              <div className="d-flex gap-3 mt-3">
-                <Link to="/about" className="btn btn-psl-outline">
-                  Read Full Story
-                </Link>
-                <Link to="/contact" className="btn btn-psl-primary">
-                  Contact Us ({shopConfig.phoneDisplay})
-                </Link>
-              </div>
+              ))}
             </div>
+          </div>
+        </section>
 
-            <div className="col-lg-6">
-              <div className="card border-0 shadow-sm rounded-4 bg-psl-cream p-4 text-center">
+        {/* 7. FINAL CTA & WHATSAPP CONCIERGE (Cup centers beneath) */}
+        <section className="scene-section-compact pb-5" data-cup="visit">
+          <div className="container">
+            <div className="glass-panel p-4 p-md-5 text-center mx-auto reveal" style={{ maxWidth: '820px' }}>
+              <div className="brand-logo-ring mx-auto mb-3" style={{ width: '82px', height: '82px' }}>
                 <img
                   src={shopConfig.logo || '/logo.png'}
-                  alt="PSL Monogram"
-                  className="rounded-4 mx-auto mb-3 shadow"
-                  style={{ maxWidth: '220px', width: '100%', height: 'auto' }}
+                  alt="PSL Coffee Bar"
+                  className="rounded-circle w-100 h-100"
+                  style={{ objectFit: 'cover' }}
                 />
-                <h4 className="fw-bold mb-1">{shopConfig.name}</h4>
-                <p className="small text-muted mb-3">Pour • Sip • Stay</p>
-                <div className="p-3 rounded-3 bg-white border">
-                  <div className="fw-bold mb-1">
-                    <i className="bi bi-telephone-fill text-success me-2"></i>
-                    Call: <a href={`tel:${shopConfig.phoneDisplay}`} className="text-decoration-none text-dark">{shopConfig.phoneDisplay}</a>
-                  </div>
-                  <div className="fw-bold text-success">
-                    <i className="bi bi-whatsapp me-2"></i>
-                    WhatsApp: <a href={`https://wa.me/${shopConfig.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-decoration-none text-success">{shopConfig.phoneDisplay}</a>
-                  </div>
-                </div>
+              </div>
+              <span className="glass-chip mb-3">Pour • Sip • Stay</span>
+              <h2 className="display-5 fw-bold text-white mb-3">
+                Ready for Your Next <span className="gold-gradient-text">Fresh Pour?</span>
+              </h2>
+              <p className="mx-auto mb-4" style={{ maxWidth: '560px', color: 'rgba(244, 237, 226, 0.8)' }}>
+                Order directly via WhatsApp in seconds or browse our full interactive menu of {products.length} items.
+              </p>
+              <div className="d-flex flex-wrap justify-content-center gap-3">
+                <a
+                  href={`https://wa.me/${shopConfig.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp btn-lg px-4"
+                >
+                  <i className="bi bi-whatsapp me-2"></i>WhatsApp {shopConfig.phoneDisplay}
+                </a>
+                <Link to="/menu" className="btn btn-psl-accent btn-lg px-4">
+                  <i className="bi bi-journal-richtext me-2"></i>Open Full Menu
+                </Link>
+                <Link to="/contact" className="btn btn-glass-light btn-lg px-4">
+                  Contact &amp; Hours
+                </Link>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

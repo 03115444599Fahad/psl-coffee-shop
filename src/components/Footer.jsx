@@ -8,16 +8,18 @@ export default function Footer() {
       <div className="container">
         <div className="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
           <div className="col-lg-4 col-md-6">
-            <div className="d-flex align-items-center gap-2 mb-3">
-              <img
-                src={shopConfig.logo || '/logo.png'}
-                alt={`${shopConfig.name} Monogram`}
-                className="rounded-circle border border-warning"
-                style={{ width: '44px', height: '44px', objectFit: 'cover' }}
-              />
+            <div className="d-flex align-items-center gap-3 mb-3">
+              <div className="brand-logo-ring">
+                <img
+                  src={shopConfig.logo || '/logo.png'}
+                  alt={`${shopConfig.name} Monogram`}
+                  className="rounded-circle w-100 h-100"
+                  style={{ objectFit: 'cover' }}
+                />
+              </div>
               <div>
-                <h4 className="mb-0 text-white">{shopConfig.name}</h4>
-                <small style={{ color: '#C58B52', letterSpacing: '0.8px' }}>Pour, Sip & Leaf • Your Everyday Cafe</small>
+                <h4 className="mb-0 text-white brand-serif fw-bold">{shopConfig.name}</h4>
+                <small style={{ color: '#D4AF37', letterSpacing: '1px' }}>Pour, Sip & Leaf • Your Everyday Cafe</small>
               </div>
             </div>
             <p className="small text-light opacity-75 mb-3">

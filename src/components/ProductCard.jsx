@@ -28,10 +28,11 @@ export default function ProductCard({ product }) {
             </span>
             {product.badge && (
               <span
-                className="badge"
+                className="badge rounded-pill"
                 style={{
-                  backgroundColor: product.available ? '#C58B52' : '#dc3545',
-                  color: '#fff'
+                  backgroundColor: product.available ? '#D4AF37' : '#dc3545',
+                  color: product.available ? '#071610' : '#fff',
+                  fontWeight: 700
                 }}
               >
                 {product.badge}

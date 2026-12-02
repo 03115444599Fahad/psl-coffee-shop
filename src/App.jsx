@@ -11,9 +11,12 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Admin from './pages/Admin';
 import { useCart } from './context/CartContext';
+import { useSmoothScroll, useRevealOnScroll } from './hooks/useMotion';
 
 export default function App() {
   const { toastMessage, setToastMessage } = useCart();
+  useSmoothScroll();
+  useRevealOnScroll();
 
   return (
     <div className="d-flex flex-column min-vh-100">

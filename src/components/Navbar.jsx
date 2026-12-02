@@ -13,20 +13,18 @@ export default function Navbar() {
     <header className="sticky-top">
       <nav className="navbar navbar-expand-lg navbar-dark navbar-psl" aria-label="Main navigation">
         <div className="container">
-          <Link className="navbar-brand d-flex align-items-center gap-2" to="/" onClick={closeMenu}>
-            <img
-              src={shopConfig.logo || '/logo.png'}
-              alt={`${shopConfig.name} Monogram`}
-              className="rounded-circle border border-warning"
-              style={{
-                width: '44px',
-                height: '44px',
-                objectFit: 'cover'
-              }}
-            />
+          <Link className="navbar-brand d-flex align-items-center gap-3" to="/" onClick={closeMenu}>
+            <div className="brand-logo-ring">
+              <img
+                src={shopConfig.logo || '/logo.png'}
+                alt={`${shopConfig.name} Monogram`}
+                className="rounded-circle w-100 h-100"
+                style={{ objectFit: 'cover' }}
+              />
+            </div>
             <div className="d-flex flex-column lh-1">
-              <span>{shopConfig.name}</span>
-              <small className="fw-normal" style={{ fontSize: '0.68rem', color: '#C58B52', letterSpacing: '1px' }}>
+              <span className="brand-serif fs-4 fw-bold text-white">{shopConfig.name}</span>
+              <small className="fw-semibold" style={{ fontSize: '0.66rem', color: '#D4AF37', letterSpacing: '1.8px' }}>
                 POUR • SIP • STAY
               </small>
             </div>
